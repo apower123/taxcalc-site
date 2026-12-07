@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How TaxCalc Works — Methodology</title>
+  <meta name="robots" content="index,follow" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/">🧮 TaxCalc</a>
+      <nav><a href="how-it-works.html">How it works</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <h1>How TaxCalc calculates your tax</h1>
+    <p>Every calculation follows the same three steps that tax authorities use:</p>
+    <div class="steps">
+      <div class="step"><h3>1. Start with gross income</h3><p>Your total annual salary before any deductions.</p></div>
+      <div class="step"><h3>2. Subtract the standard allowance</h3><p>US standard deduction, UK personal allowance, German Grundfreibetrag — each country's tax-free baseline.</p></div>
+      <div class="step"><h3>3. Apply progressive brackets</h3><p>Taxable income is split into slices; each slice is taxed at its own rate. Only the slice inside a bracket pays that bracket's rate.</p></div>
+    </div>
+    <h2>Why our numbers may differ from your tax return</h2>
+    <ul>
+      <li>We model simplified federal/national brackets only — state, provincial and local taxes are excluded.</li>
+      <li>Credits, rebates and deductions beyond the standard allowance (HRA, 80C, mortgage interest…) are not applied.</li>
+      <li>Social insurance contributions (China 五险一金, French cotisations…) are not included.</li>
+      <li>Brackets reflect 2025 rules; rates change annually — we update them each year.</li>
+    </ul>
+    <p><strong>This site provides estimates only, not tax advice.</strong> For filing, consult a qualified professional or your revenue authority.</p>
+    <h2>Data sources</h2>
+    <p>Bracket data is compiled from official revenue authorities (IRS, HMRC, CRA, BMF…). Before relying on any figure, verify against the official source for your jurisdiction and tax year.</p>
+  </main>
+  <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice.</p></div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

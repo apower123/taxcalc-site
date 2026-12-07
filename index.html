@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxCalc — Free Income Tax Calculator for 100+ Countries & US States</title>
+  <meta name="description" content="Calculate your income tax in seconds. Compare take-home pay across US states, UK, Canada, Germany, Australia and more. Every salary level pre-calculated. Free, no signup." />
+  <meta name="keywords" content="income tax calculator, tax calculator, take home pay calculator, us tax calculator, uk tax calculator, canada tax calculator, state tax calculator, tax estimator 2025" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta property="og:title" content="TaxCalc — Free Income Tax Calculator" />
+  <meta property="og:description" content="Calculate your income tax in seconds. Every salary level pre-calculated. Free, no signup." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"https://YOUR-DOMAIN.com/","potentialAction":{"@type":"SearchAction","target":"https://YOUR-DOMAIN.com/salary/{salary}","query":"tax on salary"}}</script>
+  <!-- Google AdSense Auto ads: paste after approval (see README step 3).
+       Until then leave commented out. -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=YOUR_CLIENT_ID"
+        crossorigin="anonymous"></script> -->
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/">🧮 TaxCalc</a>
+      <nav>
+        <a href="#tool">Calculator</a>
+        <a href="states.html">US states</a>
+        <a href="salary-index.html">By salary</a>
+        <a href="compare-index.html">Compare</a>
+        <a href="how-it-works.html">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Know your take-home pay, <span>in seconds</span></h1>
+        <p class="lead">Pick your country, enter your salary, see your tax instantly — free, no signup, works on any device.</p>
+      </div>
+    </section>
+
+    <section id="tool" class="container">
+      <div class="tool-card">
+        <div class="tool-controls">
+          <label>
+            Country
+            <select id="country">
+              <option value="united-states">United States (Federal)</option>
+              <option value="united-kingdom">United Kingdom</option>
+              <option value="canada">Canada</option>
+              <option value="germany">Germany</option>
+              <option value="australia">Australia</option>
+              <option value="india">India</option>
+              <option value="china">China</option>
+              <option value="france">France</option>
+              <option value="japan">Japan</option>
+            </select>
+          </label>
+          <label>
+            Annual salary
+            <input id="salary" type="number" min="0" step="500" value="60000" />
+          </label>
+          <label id="status-label">
+            Filing status
+            <select id="status">
+              <option value="single">Single</option>
+              <option value="married">Married filing jointly</option>
+              <option value="head">Head of household</option>
+            </select>
+          </label>
+          <button id="calculate" class="btn btn-primary">Calculate tax →</button>
+        </div>
+        <p class="tool-note" id="status">2025 tax brackets, simplified estimates — not tax advice. See <a href="how-it-works.html">how it works</a>.</p>
+
+        <div id="results" class="results-card" hidden>
+          <div class="results-grid">
+            <div class="result-box">
+              <span class="result-label">Estimated tax</span>
+              <span class="result-value" id="tax-out">—</span>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Take-home pay</span>
+              <span class="result-value" id="home-out">—</span>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Effective rate</span>
+              <span class="result-value" id="eff-out">—</span>
+            </div>
+          </div>
+          <table class="breakdown" id="breakdown"></table>
+          <div class="results-actions">
+            <button id="copyResults" class="btn btn-ghost">Copy results</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hub-links">
+        <a class="hub-link" href="salary-index.html">💰 By salary — quick answers for every common salary</a>
+        <a class="hub-link" href="states.html">🗺️ All 50 US states — federal + state combined</a>
+        <a class="hub-link" href="compare-index.html">⚖️ Compare countries — side-by-side tax calculators</a>
+      </div>
+    </section>
+
+    <section class="container section">
+      <h2>Every country, one click</h2>
+      <div class="quick-links">
+        <a class="chip-link" href="country/united-states.html">US Federal tax</a>
+        <a class="chip-link" href="country/united-kingdom.html">UK income tax</a>
+        <a class="chip-link" href="country/canada.html">Canada tax</a>
+        <a class="chip-link" href="country/germany.html">Germany income tax</a>
+        <a class="chip-link" href="country/australia.html">Australia tax</a>
+        <a class="chip-link" href="country/india.html">India income tax</a>
+        <a class="chip-link" href="country/china.html">China IIT</a>
+        <a class="chip-link" href="country/france.html">France tax</a>
+        <a class="chip-link" href="country/japan.html">Japan tax</a>
+      </div>
+    </section>
+
+    <section id="how" class="container section">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><h3>1. Choose your country</h3><p>US, UK, Canada, Germany, Australia, India, China, France and Japan — with current-year brackets.</p></div>
+        <div class="step"><h3>2. Enter your salary</h3><p>Gross annual salary. Filing status matters for US returns.</p></div>
+        <div class="step"><h3>3. See the breakdown</h3><p>Exact tax, take-home pay, effective rate and which bracket you sit in.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice.</p>
+      <p><a href="how-it-works.html">How it works</a> · <a href="faq.html">FAQ</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+      <div id="ad-slot" class="ad-slot" aria-label="advertisement"></div>
+    </div>
+  </footer>
+
+  <script src="tax-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

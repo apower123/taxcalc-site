@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxCalc FAQ — Common Questions</title>
+  <meta name="robots" content="index,follow" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/">🧮 TaxCalc</a>
+      <nav><a href="faq.html">FAQ</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <h1>Frequently asked questions</h1>
+
+    <h2>Is this calculator accurate?</h2>
+    <p>It applies the official progressive brackets of each country for the current tax year, using simplified rules (standard deduction only). Your actual return can differ because of credits, deductions, state taxes and social insurance — see <a href="how-it-works.html">how it works</a>.</p>
+
+    <h2>Why is my calculation different from my payslip?</h2>
+    <p>Most common reasons: your country's calculation includes social contributions we don't model, your employer applies monthly cumulative withholding (China, France), or you benefit from credits and deductions not included here.</p>
+
+    <h2>Which countries do you support?</h2>
+    <p>US federal, UK, Canada, Germany, Australia, India, China, France and Japan today. New countries are added regularly — each comes with its own calculator and bracket table.</p>
+
+    <h2>Is my data saved?</h2>
+    <p>No. Calculations run entirely in your browser. Nothing is sent to our servers, nothing is stored.</p>
+
+    <h2>Can I use this for filing my taxes?</h2>
+    <p>This is an estimation tool for understanding your tax burden, not tax software. For filing, use official software or a qualified professional.</p>
+
+    <h2>Do you store my salary?</h2>
+    <p>Never. Your salary exists only in the page you're viewing; closing the tab removes it.</p>
+  </main>
+  <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice.</p></div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
