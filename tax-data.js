@@ -200,3 +200,57 @@ const US_STATES = {
   wisconsin:   { name: "Wisconsin",     type: "brackets", deduction: 0, brackets: [[12960,0.038],[25730,0.055],[30430,0.0773],[30430,0.0873]] },
   wyoming:     { name: "Wyoming",       type: "none" }
 };
+
+// Self-employment tax data (Phase 2 tool: "self-employed tax calculator").
+// Simplified: SE contributions on top of regular brackets.
+const SELF_EMPLOYED_DATA = {
+  "united-states": { label: "15.3% self-employment tax (12.4% Social Security up to $168,600 + 2.9% Medicare)", wageBase: 168600, ssRate: 0.124, medicareRate: 0.029, note: "Half of SE tax is deductible; income tax still applies on net profit." },
+  "united-kingdom": { label: "Class 2 + Class 4 National Insurance", flat: { weekly: 3.65, rate: 0.06, rateHigh: 0.02, threshold: 12570, highThreshold: 50270 }, note: "Class 2 flat weekly + Class 4 on profits; simplified here." },
+  "canada": { label: "CPP + EI contributions", flat: { cppRate: 0.0595, cppBase: 71300, eiRate: 0.0166, eiBase: 63200 }, note: "Employee/employer split assumed here as full rates for simplicity." },
+  "germany": { label: "Solo social contribution (~€535/month)", flat: { monthly: 535.2 }, note: "Plus income tax on profits; flat contribution for new small businesses (Soloversicherung)." },
+  "australia": { label: "2% Medicare levy", flat: { levyRate: 0.02 }, note: "No separate SE tax in Australia — same brackets plus Medicare levy." },
+  "india": { label: "Presumptive taxation (6% turnover, new regime)", flat: { turnoverRate: 0.06 }, note: "Turnover under ₹3 crore can use 6% presumptive rate; above that, slab rates." },
+  "china": { label: "Same IIT brackets + social insurance", note: "Self-employed individuals pay IIT on income with same brackets; social contributions apply." },
+  "france": { label: "Micro-social contributions (~21.2%)", flat: { rate: 0.212 }, note: "Micro-BIC/BNC regime: flat social contributions on turnover; income tax via versement libératoire." },
+  "japan": { label: "10% blue-form expense deduction", flat: { deductionRate: 0.10 }, note: "Blue return filers get a flat 10% expense deduction before tax; simplified here." }
+};
+
+// Capital gains rates (Phase 2 tool: "capital gains tax calculator").
+const CAPITAL_GAINS_DATA = {
+  "united-states": { ltcg: [[48350, 0.0], [533400, 0.15], [Infinity, 0.20]], shortNote: "Short-term gains (held ≤1 year) taxed as ordinary income.", note: "Long-term rates apply after 1+ year of holding." },
+  "united-kingdom": { rate: 0.24, basicRate: 0.18, exemption: 3000, note: "24% higher rate / 18% basic on gains above £3,000 exempt allowance (2025/26)." },
+  "canada": { inclusion: 0.50, note: "Only 50% of the gain is taxable, added to regular income and taxed at brackets." },
+  "germany": { rate: 0.25, soli: 0.055, note: "Flat 25% (26.375% with solidarity surcharge) under SPEC rules for assets held >1 year." },
+  "australia": { discount: 0.50, note: "50% CGT discount applies to assets held >12 months; gain taxed at brackets." },
+  "india": { rate: 0.125, note: "Flat 12.5% on LTCG above ₹1.25 lakh (new regime 2025)." },
+  "china": { rate: 0.20, note: "Flat 20% on property transfer income; other gains vary." },
+  "france": { rate: 0.30, note: "Flat 30% PFU (prélèvement forfaitaire unique) on capital income." },
+  "japan": { rate: 0.20315, note: "Flat ~20.3% separate taxation on long-term capital gains." }
+};
+
+// Crypto tax treatment (Phase 2 tool: "crypto tax calculator").
+const CRYPTO_DATA = {
+  "united-states": { treatment: "Property — long-term gains (held >1 year) at 0/15/20%, short-term as ordinary income", rates: [[48350, 0.0], [533400, 0.15], [Infinity, 0.20]], note: "Crypto held >1 year qualifies for long-term rates; every disposal is a taxable event." },
+  "united-kingdom": { treatment: "Taxable assets — same CGT rates as shares", rate: 0.24, exemption: 3000, note: "Annual exempt amount £3,000 (2025/26); pooled acquisitions per HMRC rules." },
+  "canada": { treatment: "Capital property — 50% inclusion", inclusion: 0.50, note: "Same CGT treatment as other capital property." },
+  "germany": { treatment: "Private sale — income brackets; SPEC after 1 year", specRate: 0.25, note: "Gains within 1 year taxed at income brackets; after 1 year (Spekulationsfrist) flat 25%." },
+  "australia": { treatment: "CGT with 50% discount >12 months", discount: 0.50, note: "Crypto disposals are CGT events; 50% discount if held >12 months." },
+  "india": { treatment: "Capital asset — 12.5% flat (new regime)", rate: 0.125, note: "LTCG on crypto above ₹1.25 lakh taxed at flat 12.5%." },
+  "china": { treatment: "Property transfer — 20% flat", rate: 0.20, note: "Crypto gains treated as property transfer income at 20%." },
+  "france": { treatment: "Capital income — flat 30% PFU", rate: 0.30, note: "Crypto gains fall under the 30% flat PFU regime." },
+  "japan": { treatment: "Separate taxation — ~20.3% flat", rate: 0.20315, note: "Crypto gains taxed at flat ~20.3% separate taxation rate." }
+};
+
+// Refund data (Phase 2 tool: "tax refund calculator").
+// refund = withheld (est. flat rate × salary) − actual tax liability.
+const REFUND_DATA = {
+  "united-states": { flatWithholding: 0.22, processingWeeks: 3, note: "Refund typically arrives ~3 weeks after e-filing (21 days IRS target); direct deposit faster." },
+  "united-kingdom": { flatWithholding: 0.20, processingWeeks: 6, note: "PAYE collects tax year-round; P800 refunds processed within weeks after year end." },
+  "canada": { flatWithholding: 0.205, processingWeeks: 16, note: "CRA processes refunds ~16 weeks after filing (8 weeks if direct deposit)." },
+  "germany": { flatWithholding: 0.20, processingWeeks: 12, note: "Employees file Arbeitnehmerveranlagung; refunds typically arrive within months." },
+  "australia": { flatWithholding: 0.30, processingWeeks: 2, note: "ATO processes refunds ~2 weeks after tax return (e-tax)." },
+  "india": { flatWithholding: 0.10, processingWeeks: 30, note: "CBDT processes ITR refunds ~30-60 days; faster via e-verification." },
+  "china": { flatWithholding: 0.10, processingWeeks: 4, note: "Annual reconciliation refunds processed via employer or local tax bureau within weeks." },
+  "france": { flatWithholding: 0.20, processingWeeks: 12, note: "Impôt sur le revenu refunds typically processed within ~3 months." },
+  "japan": { flatWithholding: 0.10, processingWeeks: 8, note: "源泉徴収 excess refunds typically arrive 1-2 months after annual filing." }
+};

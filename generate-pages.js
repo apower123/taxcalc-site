@@ -32,12 +32,19 @@ const COUNTRY_OVERVIEW = grab("COUNTRY_OVERVIEW");
 const SALARY_POINTS = grab("SALARY_POINTS");
 const COMPARE_PAIRS = grab("COMPARE_PAIRS");
 const US_STATES = grab("US_STATES");
+const SELF_EMPLOYED_DATA = grab("SELF_EMPLOYED_DATA");
+const CAPITAL_GAINS_DATA = grab("CAPITAL_GAINS_DATA");
+const CRYPTO_DATA = grab("CRYPTO_DATA");
+const REFUND_DATA = grab("REFUND_DATA");
+
+const DOMAIN = "https://www.taxcalc.site";
 
 // ---------- shared calculation (mirrors app.js) ----------
 const SLUG = { "united-states": "us", "united-kingdom": "uk" };
 const slugOf = (country) => SLUG[country] || country.split("-")[0];
 const DISPLAY = { "united-states": "the United States", "united-kingdom": "the United Kingdom" };
 const displayName = (country) => DISPLAY[country] || TAX_DATA[country].name.split(" (")[0];
+const shortName = (country) => displayName(country).replace(/^the /, "");
 function calcTax(taxable, brackets) {
   let tax = 0, lower = 0;
   for (const [cap, rate] of brackets) {
@@ -85,14 +92,14 @@ const HEAD = (title, desc, keywords) => `<!DOCTYPE html>
   <meta name="keywords" content="${keywords}" />
   <meta property="og:title" content="${title}" />
   <link rel="stylesheet" href="../style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"https://YOUR-DOMAIN.com/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"${DOMAIN}/"}</script>
 </head>`;
 
 const HEADER = (crumb) => `<body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="/">🧮 TaxCalc</a>
-      <nav><a href="../index.html">Home</a> · <a href="../states.html">US states</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></nav>
+      <a class="logo" href="/"><img src="/logo.svg" alt="TaxCalc" width="147" height="38" /></a>
+      <nav><a href="../index.html">Home</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></nav>
     </div>
   </header>
   <main class="container section">
@@ -163,7 +170,7 @@ function countryPage(slug) {
         const data = TAX_DATA["${slug}"];
         const salary = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
         const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
-        const brackets = data.brackets ? data.brackets.single : data.brackets;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
         const taxable = Math.max(0, salary - deduction);
         let tax = 0, lower = 0;
         for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
@@ -243,7 +250,7 @@ function salaryPage(country, salary) {
     HEADER(`Tax on ${fmt(salary, d.symbol)}`) +
     `<h1>Tax on ${fmt(salary, d.symbol)} Salary in ${displayName(country)}</h1>
     <p>On a ${fmt(salary, d.symbol)} salary in ${displayName(country)} (single, 2025), you would pay roughly <strong>${fmt(res.tax, d.symbol)}</strong> in income tax and take home about <strong>${fmt(res.takeHome, d.symbol)}</strong> — an effective rate of ${(res.eff * 100).toFixed(1)}%. Adjust the figure below for your exact situation.</p>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Calculate tax on ${fmt(salary, d.symbol)} in ${displayName(country)}","step":[{"@type":"HowToStep","name":"Enter your gross salary in the calculator above","item":"https://YOUR-DOMAIN.com/salary/${slug}-${salary}.html"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Calculate tax on ${fmt(salary, d.symbol)} in ${displayName(country)}","step":[{"@type":"HowToStep","name":"Enter your gross salary in the calculator above","item":"${DOMAIN}/salary/${slug}-${salary}.html"}]}</script>
     ${TOOL(salary, "oninput=\"calc()\"")}
     <h2>What makes up the tax on ${fmt(salary, d.symbol)}</h2>
     <p>Your ${fmt(salary, d.symbol)} salary gets reduced by the standard allowance (${fmt(getDeduction(country, "single"), d.symbol)}), then split across brackets. The slice inside each bracket is taxed at that bracket's rate — see the <a href="country/${country}.html">${d.name.split(" (")[0]} bracket table</a>.</p>
@@ -257,7 +264,7 @@ function salaryPage(country, salary) {
         const data = TAX_DATA["${country}"];
         const salary = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
         const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
-        const brackets = data.brackets ? data.brackets.single : data.brackets;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
         const taxable = Math.max(0, salary - deduction);
         let tax = 0, lower = 0;
         for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
@@ -303,7 +310,7 @@ function comparePage(a, b, label) {
         const inputs = document.querySelectorAll('input[type=number]');
         const salary = Math.max(0, Number(inputs[\${prefix === "a" ? 0 : 1}].value) || 0);
         const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
-        const brackets = data.brackets ? data.brackets.single : data.brackets;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
         const taxable = Math.max(0, salary - deduction);
         let tax = 0, lower = 0;
         for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
@@ -353,7 +360,7 @@ function salaryHub() {
     <p>Pick your country and salary level — each page answers "how much tax do I pay on X?" directly, with a working calculator to adjust your situation. These are the exact questions people type into Google when payday approaches.</p>
     ${groups}
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified brackets.</p>
-    <p><a href="../index.html">← All countries</a> · <a href="../states.html">US states</a> · <a href="../compare-index.html">Compare</a></p>` + FOOTER;
+    <p><a href="../index.html">← All countries</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../compare-index.html">Compare</a></p>` + FOOTER;
 }
 
 function compareHub() {
@@ -372,6 +379,170 @@ function compareHub() {
     </table>
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice.</p>
     <p><a href="../index.html">← All countries</a> · <a href="../salary-index.html">By salary</a></p>` + FOOTER;
+}
+
+// ---------- 6. Phase 2 tool pages ----------
+function genericToolPage(kind, country) {
+  const d = TAX_DATA[country];
+  const name = displayName(country);
+  const kindNames = {
+    se: "Self-Employed Tax Calculator",
+    cg: "Capital Gains Tax Calculator",
+    crypto: "Crypto Tax Calculator",
+    refund: "Tax Refund Calculator"
+  };
+  const kindDescs = {
+    se: "Self-employed income gets hit with both income tax and self-employment contributions. This calculator adds both on top of your net profit so you see the real all-in cost of working for yourself.",
+    cg: "Capital gains tax applies when you sell an asset for more than you paid. Long-term holdings usually get preferential rates — this calculator shows exactly what a gain costs you after the holding period.",
+    crypto: "Every crypto disposal is a taxable event in most countries. This calculator prices your gains at the long-term rate if you held over a year, ordinary rates otherwise.",
+    refund: "Your refund is simply what you overpaid through withholding versus your actual liability. Enter your salary and expected withheld tax to see whether you're due money back — and when it typically arrives."
+  };
+  const scriptSetup = {
+    se: `const SE = ${JSON.stringify(SELF_EMPLOYED_DATA[country])};
+      function calc() {
+        const data = TAX_DATA["${country}"];
+        const profit = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        let se = 0;
+        if (SE.wageBase) { const ssBase = Math.min(profit, SE.wageBase); se = ssBase * SE.ssRate + profit * SE.medicareRate; }
+        else if (SE.flat) { const f = SE.flat; if (f.weekly) se = f.weekly * 52 + Math.max(0, profit - f.threshold) * f.rate + Math.max(0, profit - f.highThreshold) * f.rateHigh; else if (f.monthly) se = f.monthly * 12; else if (f.turnoverRate) se = 0; else if (f.levyRate) se = profit * f.levyRate; else if (f.cppBase) se = Math.min(profit, f.cppBase) * f.cppRate + Math.min(profit, f.eiBase) * f.eiRate; else if (f.deductionRate) se = profit * f.deductionRate; else if (f.rate) se = profit * f.rate; }
+        const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
+        const taxable = Math.max(0, profit - deduction);
+        let tax = 0, lower = 0;
+        for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
+        const total = tax + se;
+        document.getElementById("tax-out").textContent = data.symbol + Math.round(total).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = data.symbol + Math.round(profit - total).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = profit > 0 ? (total / profit * 100).toFixed(1) + "%" : "—";
+      }`,
+    cg: `function calc() {
+        const data = TAX_DATA["${country}"];
+        const gain = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        const cg = CAPITAL_GAINS_DATA["${country}"];
+        let tax = 0;
+        if (cg.ltcg) { let lower = 0; for (const [cap, rate] of cg.ltcg) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } }
+        else if (cg.inclusion) tax = gain * cg.inclusion * 0.30;
+        else tax = gain * cg.rate;
+        document.getElementById("tax-out").textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = data.symbol + Math.round(gain - tax).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = gain > 0 ? (tax / gain * 100).toFixed(1) + "%" : "—";
+      }`,
+    crypto: `function calc() {
+        const data = TAX_DATA["${country}"];
+        const gain = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        const heldLong = document.querySelector('select').value === "long";
+        const cr = CRYPTO_DATA["${country}"];
+        let tax = 0;
+        if (cr.ltcg) { if (heldLong) { let lower = 0; for (const [cap, rate] of cr.ltcg) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } } else { const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single; const brackets = data.brackets.single ? data.brackets.single : data.brackets; const t = Math.max(0, gain - deduction); let l = 0; for (const [cap, rate] of brackets) { if (t > l) tax += (Math.min(t, cap) - l) * rate; l = cap; if (t <= cap) break; } } }
+        else if (cr.inclusion) tax = gain * cr.inclusion * 0.30;
+        else tax = gain * cr.rate;
+        document.getElementById("tax-out").textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = data.symbol + Math.round(gain - tax).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = gain > 0 ? (tax / gain * 100).toFixed(1) + "%" : "—";
+      }`,
+    refund: `function calc() {
+        const data = TAX_DATA["${country}"];
+        const rf = REFUND_DATA["${country}"];
+        const salary = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        const withheld = salary * rf.flatWithholding;
+        const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
+        const taxable = Math.max(0, salary - deduction);
+        let tax = 0, lower = 0;
+        for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
+        const refund = withheld - tax;
+        document.getElementById("tax-out").textContent = data.symbol + Math.round(refund).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = rf.processingWeeks + " weeks typical";
+      }`
+  };
+  const title = `${shortName(country)} ${kindNames[kind]} (2025) — Free`;
+  const firstPara = kind === "se"
+    ? `Self-employed income in ${displayName(country)} attracts ${SELF_EMPLOYED_DATA[country].label}. On net profit of ${fmt(60000, d.symbol)}, that means roughly ${fmt(calcSeTotal(country, 60000), d.symbol)} all-in — income tax plus contributions.` 
+    : kind === "cg"
+    ? `A capital gain of ${fmt(20000, d.symbol)} in ${shortName(country)} is taxed at ${CG_RATE_TEXT(country)} — about ${fmt(calcCgTotal(country, 20000), d.symbol)} in tax. Long-term holdings get preferential rates almost everywhere.`
+    : kind === "crypto"
+    ? `Crypto gains in ${shortName(country)} are taxed at ${CRYPTO_DATA[country].treatment.split(" — ")[0].toLowerCase()}. On a ${fmt(20000, d.symbol)} gain held over a year, that's roughly ${fmt(calcCgTotal(country, 20000), d.symbol)} — long-term rates apply after the holding period.`
+    : `In ${shortName(country)}, refunds typically arrive within about ${REFUND_DATA[country].processingWeeks} weeks of filing. On ${fmt(60000, d.symbol)} salary with average withholding, you'd expect roughly ${fmt(calcRefund(country, 60000), d.symbol)} back — see the estimate below.`;
+  return HEAD(title,
+    `Calculate ${kindNames[kind].toLowerCase()} for ${shortName(country).toLowerCase()} instantly. Free, no signup, 2025 rates.`,
+    `${shortName(country).toLowerCase()} ${kindNames[kind].toLowerCase()}, ${kind} tax calculator ${shortName(country).toLowerCase()} 2025`) +
+    HEADER(kindNames[kind]) +
+    `<h1>${shortName(country)} ${kindNames[kind]}</h1>
+    <p>${firstPara}</p>
+    ${kind === "se" ? `<h2>${SELF_EMPLOYED_DATA[country].label}</h2><p style="color:var(--muted);font-size:.9rem">${SELF_EMPLOYED_DATA[country].note}</p>` : ""}
+    ${kind === "cg" ? `<h2>${CG_RATE_TEXT(country)}</h2><p style="color:var(--muted);font-size:.9rem">${CAPITAL_GAINS_DATA[country].note}</p>` : ""}
+    ${kind === "crypto" ? `<h2>${CRYPTO_DATA[country].treatment}</h2><p style="color:var(--muted);font-size:.9rem">${CRYPTO_DATA[country].note}</p>` : ""}
+    ${kind === "refund" ? `<h2>Refund timeline</h2><p style="color:var(--muted);font-size:.9rem">${REFUND_DATA[country].note}</p>` : ""}
+    ${kind === "crypto" ? `<div class="tool-controls" style="margin-top:12px"><label>Holding period<select><option value="long">Long-term (held >1 year)</option><option value="short">Short-term (held ≤1 year)</option></select></label></div>` : ""}
+    ${TOOL(kind === "se" || kind === "refund" ? 60000 : 20000, "oninput=\"calc()\"").replace('<label>Annual salary', `<label>${kind === "se" ? "Annual net profit" : kind === "cg" || kind === "crypto" ? "Capital gain / crypto gain" : "Annual salary"}`)}
+    <h2>Related calculators</h2>
+    <p><a href="../tools/self-employed-${slugOf(country)}.html">Self-employed tax</a> · <a href="../tools/capital-gains-${slugOf(country)}.html">Capital gains</a> · <a href="../tools/crypto-${slugOf(country)}.html">Crypto tax</a> · <a href="../tools/refund-${slugOf(country)}.html">Refund</a> · <a href="../country/${country}.html">${name} income tax</a></p>
+    <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified rates.</p>
+    <p><a href="../tools.html">← All tax tools</a> · <a href="../index.html">Home</a></p>` +
+    FOOTER +
+    `<script src="../tax-data.js"></script>
+    <script>${scriptSetup[kind]}
+      calc();
+    </script>`;
+}
+
+function calcSeTotal(country, profit) {
+  const d = TAX_DATA[country], se = SELF_EMPLOYED_DATA[country];
+  let s = 0;
+  if (se.wageBase) { const ssBase = Math.min(profit, se.wageBase); s = ssBase * se.ssRate + profit * se.medicareRate; }
+  else if (se.flat) { const f = se.flat; if (f.weekly) s = f.weekly * 52 + Math.max(0, profit - f.threshold) * f.rate + Math.max(0, profit - f.highThreshold) * f.rateHigh; else if (f.monthly) s = f.monthly * 12; else if (f.levyRate) s = profit * f.levyRate; else if (f.cppBase) s = Math.min(profit, f.cppBase) * f.cppRate + Math.min(profit, f.eiBase) * f.eiRate; else if (f.deductionRate) s = profit * f.deductionRate; }
+  const taxable = Math.max(0, profit - (typeof d.standardDeduction === "number" ? d.standardDeduction : d.standardDeduction.single));
+  const brackets = d.brackets.single ? d.brackets.single : d.brackets;
+  let tax = 0, lower = 0;
+  for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
+  return tax + s;
+}
+function calcCgTotal(country, gain) {
+  const cg = CAPITAL_GAINS_DATA[country];
+  if (cg.ltcg) { let tax = 0, lower = 0; for (const [cap, rate] of cg.ltcg) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } return tax; }
+  if (cg.inclusion) return gain * cg.inclusion * 0.30;
+  return gain * cg.rate;
+}
+function calcRefund(country, salary) {
+  const rf = REFUND_DATA[country];
+  const withheld = salary * rf.flatWithholding;
+  const d = TAX_DATA[country];
+  const deduction = typeof d.standardDeduction === "number" ? d.standardDeduction : d.standardDeduction.single;
+  const brackets = d.brackets.single ? d.brackets.single : d.brackets;
+  const taxable = Math.max(0, salary - deduction);
+  let tax = 0, lower = 0;
+  for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
+  return withheld - tax;
+}
+function CG_RATE_TEXT(country) {
+  const cg = CAPITAL_GAINS_DATA[country];
+  if (cg.ltcg) return "long-term rates of 0% / 15% / 20%";
+  if (cg.inclusion) return "a 50% inclusion on gains";
+  return `a flat ${Math.round(cg.rate * 100)}% rate`;
+}
+
+function toolsHub() {
+  const rows = Object.entries(TAX_DATA).map(([country, d]) => {
+    const slug = slugOf(country);
+    return `<tr><td><a href="country/${country}.html">${displayName(country)}</a></td>
+      <td><a href="tools/self-employed-${slug}.html">Self-employed</a></td>
+      <td><a href="tools/capital-gains-${slug}.html">Capital gains</a></td>
+      <td><a href="tools/crypto-${slug}.html">Crypto</a></td>
+      <td><a href="tools/refund-${slug}.html">Refund</a></td></tr>`;
+  }).join("");
+  return HEAD("Tax Tools — Self-Employed, Capital Gains, Crypto & Refund Calculators",
+    "Every tax tool in one place: self-employment, capital gains, crypto and refund calculators for 9 countries. Free, 2025 rates.",
+    "self employed tax calculator, capital gains tax calculator, crypto tax calculator, tax refund calculator") +
+    HEADER("All tax tools") +
+    `<h1>Tax Tools</h1>
+    <p>Four specialized calculators for each country — self-employment contributions, capital gains, crypto disposals and refund estimates. Each page answers its question directly and links back to the main income tax calculator.</p>
+    <table class="breakdown" style="margin-top:16px">
+      <tr><th>Country</th><th>Self-employed</th><th>Capital gains</th><th>Crypto</th><th>Refund</th></tr>
+      ${rows}
+    </table>
+    <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified rates.</p>
+    <p><a href="../index.html">← Home</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></p>` + FOOTER;
 }
 
 // ---------- run ----------
@@ -395,13 +566,19 @@ for (const [a, b, label] of COMPARE_PAIRS) {
 write("states.html", statesHub());
 write("salary-index.html", salaryHub());
 write("compare-index.html", compareHub());
+write("tools.html", toolsHub());
+for (const kind of ["se", "cg", "crypto", "refund"]) {
+  for (const country of Object.keys(TAX_DATA)) {
+    write(`tools/${kind}-${slugOf(country)}.html`, genericToolPage(kind, country));
+  }
+}
 
 // static pages
 for (const f of ["index.html", "how-it-works.html", "faq.html", "privacy.html", "terms.html"]) pages.push("/" + f);
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((u) => `  <url><loc>https://YOUR-DOMAIN.com${u}</loc></url>`).join("\n")}
+${pages.map((u) => `  <url><loc>${DOMAIN}${u}</loc></url>`).join("\n")}
 </urlset>
 `;
 fs.writeFileSync(path.join(siteDir, "sitemap.xml"), sitemap);
