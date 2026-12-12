@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canada Tax Calculator for CA$50,000 Salary (2025) — Free</title>
+  <meta name="description" content="How much tax do you pay on CA$50,000 in Canada? Instant answer: about CA$5,144 in tax, CA$44,856 take-home. Free calculator." />
+  <meta name="keywords" content="Canada tax calculator for CA$50,000 salary, how much tax on CA$50,000, Canada take home pay" />
+  <meta property="og:title" content="Canada Tax Calculator for CA$50,000 Salary (2025) — Free" />
+  <link rel="stylesheet" href="../style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"https://www.taxcalc.site/"}</script>
+</head><body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/"><img src="/logo.svg" alt="TaxCalc" width="147" height="38" /></a>
+      <nav><a href="../index.html">Home</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <p style="color:var(--muted);font-size:.9rem"><a href="../index.html">All countries</a> › Tax on CA$50,000</p><h1>Tax on CA$50,000 Salary in Canada</h1>
+    <p>On a CA$50,000 salary in Canada (single, 2025), you would pay roughly <strong>CA$5,144</strong> in income tax and take home about <strong>CA$44,856</strong> — an effective rate of 10.3%. Adjust the figure below for your exact situation.</p>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Calculate tax on CA$50,000 in Canada","step":[{"@type":"HowToStep","name":"Enter your gross salary in the calculator above","item":"https://www.taxcalc.site/salary/canada-50000.html"}]}</script>
+    <div class="tool-card" style="margin-top:20px">
+      <div class="tool-controls">
+        <label>Annual salary<input type="number" min="0" step="500" value="50000" oninput="calc()" /></label>
+        <button class="btn btn-primary" onclick="calc()">Calculate →</button>
+      </div>
+      <div id="results" class="results-card" style="margin-top:16px">
+        <div class="results-grid">
+          <div class="result-box"><span class="result-label">Tax</span><span class="result-value" id="tax-out">—</span></div>
+          <div class="result-box"><span class="result-label">Take-home</span><span class="result-value" id="home-out">—</span></div>
+          <div class="result-box"><span class="result-label">Effective rate</span><span class="result-value" id="eff-out">—</span></div>
+        </div>
+      </div>
+    </div>
+    <h2>What makes up the tax on CA$50,000</h2>
+    <p>Your CA$50,000 salary gets reduced by the standard allowance (CA$15,705), then split across brackets. The slice inside each bracket is taxed at that bracket's rate — see the <a href="../country/canada.html">Canada bracket table</a>.</p>
+    <h2>Other salary levels</h2>
+    <p><a href="../salary-index.html">All salary calculators for Canada</a> — plus <a href="../compare-index.html">country comparisons</a> if you're weighing a move.</p>
+    <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified brackets.</p></main>
+  <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice. Not affiliated with any government or tax authority.</p></div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html><script src="../tax-data.js"></script>
+    <script>
+      function calc() {
+        const data = TAX_DATA["canada"];
+        const salary = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
+        const taxable = Math.max(0, salary - deduction);
+        let tax = 0, lower = 0;
+        for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
+        document.getElementById("tax-out").textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = data.symbol + Math.round(salary - tax).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = salary > 0 ? (tax / salary * 100).toFixed(1) + "%" : "—";
+      }
+      calc();
+    </script>

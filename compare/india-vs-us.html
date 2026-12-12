@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India vs US Tax Comparison 2025 — Which Country Takes More?</title>
+  <meta name="description" content="Compare India vs US income tax side by side. On ₹75,000, India takes about ₹0 while United States takes about $8,114. Free calculator." />
+  <meta name="keywords" content="india vs us tax comparison, india vs us vs tax, cost of living india vs us" />
+  <meta property="og:title" content="India vs US Tax Comparison 2025 — Which Country Takes More?" />
+  <link rel="stylesheet" href="../style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"https://www.taxcalc.site/"}</script>
+</head><body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/"><img src="/logo.svg" alt="TaxCalc" width="147" height="38" /></a>
+      <nav><a href="../index.html">Home</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <p style="color:var(--muted);font-size:.9rem"><a href="../index.html">All countries</a> › India vs US</p><h1>India vs US Tax Comparison</h1>
+    <p>On a ₹75,000 salary, India takes about <strong>₹0</strong> in income tax (effective 0.0%), while the United States takes about <strong>$8,114</strong> (effective 10.8%). Enter your own salary below to compare your exact situation.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px" class="compare-grid">
+      <div class="tool-card">
+        <h3>India</h3>
+        <div>
+      <div class="tool-controls">
+        <label>Annual salary<input type="number" min="0" step="500" value="75000" oninput="calcA()" /></label>
+        <button class="btn btn-primary" onclick="calcA()">Calculate →</button>
+      </div>
+      <div id="results-a" class="results-card" style="margin-top:16px">
+        <div class="results-grid">
+          <div class="result-box"><span class="result-label">Tax</span><span class="result-value" id="tax-out-a">—</span></div>
+          <div class="result-box"><span class="result-label">Take-home</span><span class="result-value" id="home-out-a">—</span></div>
+          <div class="result-box"><span class="result-label">Effective rate</span><span class="result-value" id="eff-out-a">—</span></div>
+        </div>
+      </div>
+    </div>
+      </div>
+      <div class="tool-card">
+        <h3>United States</h3>
+        <div>
+      <div class="tool-controls">
+        <label>Annual salary<input type="number" min="0" step="500" value="75000" oninput="calcB()" /></label>
+        <button class="btn btn-primary" onclick="calcB()">Calculate →</button>
+      </div>
+      <div id="results-b" class="results-card" style="margin-top:16px">
+        <div class="results-grid">
+          <div class="result-box"><span class="result-label">Tax</span><span class="result-value" id="tax-out-b">—</span></div>
+          <div class="result-box"><span class="result-label">Take-home</span><span class="result-value" id="home-out-b">—</span></div>
+          <div class="result-box"><span class="result-label">Effective rate</span><span class="result-value" id="eff-out-b">—</span></div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+    <h2>Which is better for you?</h2>
+    <p>India offers a standard allowance of ₹400,000 with rates from 0% to 30%. the United States offers $15,000 with rates from 10% to 37%. For relocators, also factor social contributions and cost of living — <a href="../how-it-works.html">our methodology page</a> explains what this estimate excludes.</p>
+    <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified brackets.</p>
+    <p><a href="../compare-index.html">← All comparisons</a> · <a href="../salary-index.html">By salary</a></p></main>
+  <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice. Not affiliated with any government or tax authority.</p></div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html><script src="../tax-data.js"></script>
+    <script>
+      function calcSide(country, prefix) {
+        const data = TAX_DATA[country];
+        const inputs = document.querySelectorAll('input[type=number]');
+        const salary = Math.max(0, Number(inputs[prefix === "a" ? 0 : 1].value) || 0);
+        const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
+        const taxable = Math.max(0, salary - deduction);
+        let tax = 0, lower = 0;
+        for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
+        document.getElementById("tax-out-" + prefix).textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
+        document.getElementById("home-out-" + prefix).textContent = data.symbol + Math.round(salary - tax).toLocaleString("en-US");
+        document.getElementById("eff-out-" + prefix).textContent = salary > 0 ? (tax / salary * 100).toFixed(1) + "%" : "—";
+      }
+      function calcA() { calcSide("india", "a"); }
+      function calcB() { calcSide("united-states", "b"); }
+      calcA(); calcB();
+    </script>

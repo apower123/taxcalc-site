@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Jersey Tax Calculator (2025) — Federal + State, Free</title>
+  <meta name="description" content="Calculate New Jersey income tax instantly: federal brackets plus state brackets. Free, no signup." />
+  <meta name="keywords" content="New Jersey tax calculator, new jersey income tax, new jersey state tax 2025" />
+  <meta property="og:title" content="New Jersey Tax Calculator (2025) — Federal + State, Free" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"https://www.taxcalc.site/"}</script>
+</head><body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/"><img src="/logo.svg" alt="TaxCalc" width="147" height="38" /></a>
+      <nav><a href="../../index.html">Home</a> · <a href="../../tools.html">Tax tools</a> · <a href="../../states.html">US states</a> · <a href="../../salary-index.html">By salary</a> · <a href="../../compare-index.html">Compare</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <p style="color:var(--muted);font-size:.9rem"><a href="../../index.html">All countries</a> › New Jersey</p><h1>New Jersey Tax Calculator</h1>
+    <p>New Jersey uses progressive brackets up to 10.9%. On a $60,000 salary (single, 2025), federal tax is about $5,162 and state tax about $2,253 — combined take-home roughly $52,586.</p>
+    <h2>Federal + New Jersey brackets (single)</h2>
+    <table class="breakdown">
+      <tr><th>Federal up to</th><th>Federal rate</th><th>New Jersey up to</th><th>New Jersey rate</th></tr>
+      <tr><td>$11,925</td><td>10%</td><td>$20,000</td><td>1.5%</td></tr><tr><td>$48,475</td><td>12%</td><td>$35,000</td><td>3.5%</td></tr><tr><td>$103,350</td><td>22%</td><td>$40,000</td><td>4.8%</td></tr><tr><td>$197,300</td><td>24%</td><td>$75,000</td><td>5.9%</td></tr><tr><td>$250,525</td><td>32%</td><td>$80,000</td><td>8.9%</td></tr><tr><td>$626,350</td><td>35%</td><td>$1,000,000</td><td>10.9%</td></tr><tr><td>Above</td><td>37%</td><td>—</td><td>—</td></tr>
+    </table>
+    <div class="tool-card" style="margin-top:20px">
+      <div class="tool-controls">
+        <label>Annual salary<input type="number" min="0" step="500" value="60000" oninput="calc()" /></label>
+        <button class="btn btn-primary" onclick="calc()">Calculate →</button>
+      </div>
+      <div id="results" class="results-card" style="margin-top:16px">
+        <div class="results-grid">
+          <div class="result-box"><span class="result-label">Tax</span><span class="result-value" id="tax-out">—</span></div>
+          <div class="result-box"><span class="result-label">Take-home</span><span class="result-value" id="home-out">—</span></div>
+          <div class="result-box"><span class="result-label">Effective rate</span><span class="result-value" id="eff-out">—</span></div>
+        </div>
+      </div>
+    </div>
+    <h2>Combined federal + New Jersey calculation</h2>
+    <p>This calculator adds federal tax and New Jersey state tax on top of each other — the number most people actually want when comparing offers across states.</p>
+    <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. Simplified 2025 brackets; local taxes and credits excluded.</p>
+    <p><a href="../../index.html">← All countries</a> · <a href="../../states.html">All 50 states</a> · <a href="../../salary-index.html">By salary</a></p></main>
+  <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice. Not affiliated with any government or tax authority.</p></div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html><script src="../../tax-data.js"></script>
+    <script>
+      const STATE = {"type":"brackets","rate":null,"deduction":0,"brackets":[[20000,0.015],[35000,0.035],[40000,0.0475],[75000,0.0595],[80000,0.0895],[1000000,0.109]]};
+      function calc() {
+        const salary = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        const fedData = TAX_DATA["united-states"];
+        const fedTaxable = Math.max(0, salary - fedData.standardDeduction.single);
+        let fed = 0, lower = 0;
+        for (const [cap, rate] of fedData.brackets.single) {
+          if (fedTaxable > lower) fed += (Math.min(fedTaxable, cap) - lower) * rate;
+          lower = cap; if (fedTaxable <= cap) break;
+        }
+        let st = 0;
+        if (STATE.type === "flat") st = Math.max(0, salary - STATE.deduction) * STATE.rate;
+        else if (STATE.type === "brackets") { const t = Math.max(0, salary - STATE.deduction); let l = 0;
+          for (const [cap, rate] of STATE.brackets) { if (t > l) st += (Math.min(t, cap) - l) * rate; l = cap; if (t <= cap) break; } }
+        const total = fed + st;
+        document.getElementById("tax-out").textContent = "$" + Math.round(total).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = "$" + Math.round(salary - total).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = salary > 0 ? (total / salary * 100).toFixed(1) + "%" : "—";
+      }
+      calc();
+    </script>

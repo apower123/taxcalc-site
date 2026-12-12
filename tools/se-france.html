@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>France Self-Employed Tax Calculator (2025) — Free</title>
+  <meta name="description" content="Calculate self-employed tax calculator for france instantly. Free, no signup, 2025 rates." />
+  <meta name="keywords" content="france self-employed tax calculator, se tax calculator france 2025" />
+  <meta property="og:title" content="France Self-Employed Tax Calculator (2025) — Free" />
+  <link rel="stylesheet" href="../style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"https://www.taxcalc.site/"}</script>
+</head><body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/"><img src="/logo.svg" alt="TaxCalc" width="147" height="38" /></a>
+      <nav><a href="../index.html">Home</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <p style="color:var(--muted);font-size:.9rem"><a href="../index.html">All countries</a> › Self-Employed Tax Calculator</p><h1>France Self-Employed Tax Calculator</h1>
+    <p>Self-employed income in France attracts Micro-social contributions (~21.2%). On net profit of €60,000, that means roughly €8,267 all-in — income tax plus contributions.</p>
+    <h2>Micro-social contributions (~21.2%)</h2><p style="color:var(--muted);font-size:.9rem">Micro-BIC/BNC regime: flat social contributions on turnover; income tax via versement libératoire.</p>
+    
+    
+    
+    
+    <div class="tool-card" style="margin-top:20px">
+      <div class="tool-controls">
+        <label>Annual net profit<input type="number" min="0" step="500" value="60000" oninput="calc()" /></label>
+        <button class="btn btn-primary" onclick="calc()">Calculate →</button>
+      </div>
+      <div id="results" class="results-card" style="margin-top:16px">
+        <div class="results-grid">
+          <div class="result-box"><span class="result-label">Tax</span><span class="result-value" id="tax-out">—</span></div>
+          <div class="result-box"><span class="result-label">Take-home</span><span class="result-value" id="home-out">—</span></div>
+          <div class="result-box"><span class="result-label">Effective rate</span><span class="result-value" id="eff-out">—</span></div>
+        </div>
+      </div>
+    </div>
+    <h2>Related calculators</h2>
+    <p><a href="../tools/se-france.html">Self-employed tax</a> · <a href="../tools/cg-france.html">Capital gains</a> · <a href="../tools/crypto-france.html">Crypto tax</a> · <a href="../tools/refund-france.html">Refund</a> · <a href="../country/france.html">France income tax</a></p>
+    <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified rates.</p>
+    <p><a href="../tools.html">← All tax tools</a> · <a href="../index.html">Home</a></p></main>
+  <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice. Not affiliated with any government or tax authority.</p></div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html><script src="../tax-data.js"></script>
+    <script>const SE = {"label":"Micro-social contributions (~21.2%)","flat":{"rate":0.212},"note":"Micro-BIC/BNC regime: flat social contributions on turnover; income tax via versement libératoire."};
+      function calc() {
+        const data = TAX_DATA["france"];
+        const profit = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        let se = 0;
+        if (SE.wageBase) { const ssBase = Math.min(profit, SE.wageBase); se = ssBase * SE.ssRate + profit * SE.medicareRate; }
+        else if (SE.flat) { const f = SE.flat; if (f.weekly) se = f.weekly * 52 + Math.max(0, profit - f.threshold) * f.rate + Math.max(0, profit - f.highThreshold) * f.rateHigh; else if (f.monthly) se = f.monthly * 12; else if (f.turnoverRate) se = 0; else if (f.levyRate) se = profit * f.levyRate; else if (f.cppBase) se = Math.min(profit, f.cppBase) * f.cppRate + Math.min(profit, f.eiBase) * f.eiRate; else if (f.deductionRate) se = profit * f.deductionRate; else if (f.rate) se = profit * f.rate; }
+        const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
+        const taxable = Math.max(0, profit - deduction);
+        let tax = 0, lower = 0;
+        for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
+        const total = tax + se;
+        document.getElementById("tax-out").textContent = data.symbol + Math.round(total).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = data.symbol + Math.round(profit - total).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = profit > 0 ? (total / profit * 100).toFixed(1) + "%" : "—";
+      }
+      calc();
+    </script>

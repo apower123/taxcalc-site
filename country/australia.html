@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Australia Income Tax Calculator (2025) — Free</title>
+  <meta name="description" content="Calculate australia income tax instantly. Take-home pay, effective rate and bracket breakdown. Free, no signup." />
+  <meta name="keywords" content="australia income tax calculator, australia tax estimator 2025, take home pay australia" />
+  <meta property="og:title" content="Australia Income Tax Calculator (2025) — Free" />
+  <link rel="stylesheet" href="../style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"https://www.taxcalc.site/"}</script>
+</head><body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/"><img src="/logo.svg" alt="TaxCalc" width="147" height="38" /></a>
+      <nav><a href="../index.html">Home</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <p style="color:var(--muted);font-size:.9rem"><a href="../index.html">All countries</a> › Australia</p><h1>Australia Income Tax Calculator</h1>
+    <p>Australia taxes from 16% after an AU$18,200 tax-free threshold, up to 45%. The low-and-middle income tax offset can reduce your bill further in some years.</p>
+    <h2>2025 tax brackets</h2>
+    <table class="breakdown">
+      <tr><th>Up to</th><th>Rate</th></tr>
+      <tr><td>AU$18,200</td><td>0%</td></tr><tr><td>AU$45,000</td><td>16%</td></tr><tr><td>AU$135,000</td><td>30%</td></tr><tr><td>AU$190,000</td><td>37%</td></tr><tr><td>Above</td><td>45%</td></tr>
+    </table>
+    <div class="tool-card" style="margin-top:20px">
+      <div class="tool-controls">
+        <label>Annual salary<input type="number" min="0" step="500" value="60000" oninput="calc()" /></label>
+        <button class="btn btn-primary" onclick="calc()">Calculate →</button>
+      </div>
+      <div id="results" class="results-card" style="margin-top:16px">
+        <div class="results-grid">
+          <div class="result-box"><span class="result-label">Tax</span><span class="result-value" id="tax-out">—</span></div>
+          <div class="result-box"><span class="result-label">Take-home</span><span class="result-value" id="home-out">—</span></div>
+          <div class="result-box"><span class="result-label">Effective rate</span><span class="result-value" id="eff-out">—</span></div>
+        </div>
+      </div>
+    </div>
+    <h2>How the calculation works</h2>
+    <p>Your gross salary minus the standard allowance is taxable income. Each bracket slice is taxed at its own rate, so only the slice inside a bracket pays that bracket's rate. See <a href="../how-it-works.html">the full methodology</a>.</p>
+    <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice.</p>
+    <p><a href="../index.html">← All countries</a> · <a href="../salary-index.html">Calculate by salary</a> · <a href="../faq.html">FAQ</a></p></main>
+  <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice. Not affiliated with any government or tax authority.</p></div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html><script src="../tax-data.js"></script>
+    <script>
+      function calc() {
+        const data = TAX_DATA["australia"];
+        const salary = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
+        const brackets = data.brackets.single ? data.brackets.single : data.brackets;
+        const taxable = Math.max(0, salary - deduction);
+        let tax = 0, lower = 0;
+        for (const [cap, rate] of brackets) { if (taxable > lower) tax += (Math.min(taxable, cap) - lower) * rate; lower = cap; if (taxable <= cap) break; }
+        document.getElementById("tax-out").textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = data.symbol + Math.round(salary - tax).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = salary > 0 ? (tax / salary * 100).toFixed(1) + "%" : "—";
+      }
+      calc();
+    </script>

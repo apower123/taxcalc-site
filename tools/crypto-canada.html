@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canada Crypto Tax Calculator (2025) — Free</title>
+  <meta name="description" content="Calculate crypto tax calculator for canada instantly. Free, no signup, 2025 rates." />
+  <meta name="keywords" content="canada crypto tax calculator, crypto tax calculator canada 2025" />
+  <meta property="og:title" content="Canada Crypto Tax Calculator (2025) — Free" />
+  <link rel="stylesheet" href="../style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"https://www.taxcalc.site/"}</script>
+</head><body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/"><img src="/logo.svg" alt="TaxCalc" width="147" height="38" /></a>
+      <nav><a href="../index.html">Home</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <p style="color:var(--muted);font-size:.9rem"><a href="../index.html">All countries</a> › Crypto Tax Calculator</p><h1>Canada Crypto Tax Calculator</h1>
+    <p>Crypto gains in Canada are taxed at capital property. On a CA$20,000 gain held over a year, that's roughly CA$3,000 — long-term rates apply after the holding period.</p>
+    
+    
+    <h2>Capital property — 50% inclusion</h2><p style="color:var(--muted);font-size:.9rem">Same CGT treatment as other capital property.</p>
+    
+    <div class="tool-controls" style="margin-top:12px"><label>Holding period<select><option value="long">Long-term (held >1 year)</option><option value="short">Short-term (held ≤1 year)</option></select></label></div>
+    <div class="tool-card" style="margin-top:20px">
+      <div class="tool-controls">
+        <label>Capital gain / crypto gain<input type="number" min="0" step="500" value="20000" oninput="calc()" /></label>
+        <button class="btn btn-primary" onclick="calc()">Calculate →</button>
+      </div>
+      <div id="results" class="results-card" style="margin-top:16px">
+        <div class="results-grid">
+          <div class="result-box"><span class="result-label">Tax</span><span class="result-value" id="tax-out">—</span></div>
+          <div class="result-box"><span class="result-label">Take-home</span><span class="result-value" id="home-out">—</span></div>
+          <div class="result-box"><span class="result-label">Effective rate</span><span class="result-value" id="eff-out">—</span></div>
+        </div>
+      </div>
+    </div>
+    <h2>Related calculators</h2>
+    <p><a href="../tools/se-canada.html">Self-employed tax</a> · <a href="../tools/cg-canada.html">Capital gains</a> · <a href="../tools/crypto-canada.html">Crypto tax</a> · <a href="../tools/refund-canada.html">Refund</a> · <a href="../country/canada.html">Canada income tax</a></p>
+    <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified rates.</p>
+    <p><a href="../tools.html">← All tax tools</a> · <a href="../index.html">Home</a></p></main>
+  <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice. Not affiliated with any government or tax authority.</p></div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html><script src="../tax-data.js"></script>
+    <script>function calc() {
+        const data = TAX_DATA["canada"];
+        const gain = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
+        const heldLong = document.querySelector('select').value === "long";
+        const cr = CRYPTO_DATA["canada"];
+        const crRates = cr.ltcg || cr.rates;
+        let tax = 0;
+        if (crRates) { if (heldLong) { let lower = 0; for (const [cap, rate] of crRates) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } } else { const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single; const brackets = data.brackets.single ? data.brackets.single : data.brackets; const t = Math.max(0, gain - deduction); let l = 0; for (const [cap, rate] of brackets) { if (t > l) tax += (Math.min(t, cap) - l) * rate; l = cap; if (t <= cap) break; } } }
+        else if (cr.inclusion) tax = gain * cr.inclusion * 0.30;
+        else if (cr.discount) tax = gain * (1 - cr.discount) * 0.30;
+        else if (cr.specRate) tax = gain * cr.specRate;
+        else tax = gain * cr.rate;
+        document.getElementById("tax-out").textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
+        document.getElementById("home-out").textContent = data.symbol + Math.round(gain - tax).toLocaleString("en-US");
+        document.getElementById("eff-out").textContent = gain > 0 ? (tax / gain * 100).toFixed(1) + "%" : "—";
+      }
+      calc();
+    </script>
