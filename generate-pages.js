@@ -82,7 +82,7 @@ function fmt(amount, symbol) {
 }
 
 // ---------- templates ----------
-const HEAD = (title, desc, keywords) => `<!DOCTYPE html>
+const HEAD = (title, desc, keywords, up = "../") => `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -91,19 +91,19 @@ const HEAD = (title, desc, keywords) => `<!DOCTYPE html>
   <meta name="description" content="${desc}" />
   <meta name="keywords" content="${keywords}" />
   <meta property="og:title" content="${title}" />
-  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="${up}style.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TaxCalc","url":"${DOMAIN}/"}</script>
 </head>`;
 
-const HEADER = (crumb) => `<body>
+const HEADER = (crumb, up = "../") => `<body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="logo" href="/"><img src="/logo.svg" alt="TaxCalc" width="147" height="38" /></a>
-      <nav><a href="../index.html">Home</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></nav>
+      <nav><a href="${up}index.html">Home</a> · <a href="${up}tools.html">Tax tools</a> · <a href="${up}states.html">US states</a> · <a href="${up}salary-index.html">By salary</a> · <a href="${up}compare-index.html">Compare</a></nav>
     </div>
   </header>
   <main class="container section">
-    <p style="color:var(--muted);font-size:.9rem"><a href="../index.html">All countries</a> › ${crumb}</p>`;
+    <p style="color:var(--muted);font-size:.9rem"><a href="${up}index.html">All countries</a> › ${crumb}</p>`;
 
 const FOOTER = `</main>
   <footer class="site-footer"><div class="container"><p>© <span id="year"></span> TaxCalc. Estimates only — not tax advice. Not affiliated with any government or tax authority.</p></div></footer>
@@ -126,10 +126,10 @@ const TOOL = (defaultSalary, oninput) => `<div class="tool-card" style="margin-t
     </div>`;
 
 // Side-by-side tool for comparison pages (prefixed IDs so two calculators coexist).
-const TOOL_SIDE = (defaultSalary, oninput, pfx) => `<div class="tool-card">
+const TOOL_SIDE = (defaultSalary, oninput, pfx) => `<div>
       <div class="tool-controls">
         <label>Annual salary<input type="number" min="0" step="500" value="${defaultSalary}" ${oninput} /></label>
-        <button class="btn btn-primary" onclick="${oninput.replace("oninput=\"", "")}">Calculate →</button>
+        <button class="btn btn-primary" onclick="${oninput.replace("oninput=\"", "").replace("\"", "")}">Calculate →</button>
       </div>
       <div id="results-${pfx}" class="results-card" style="margin-top:16px">
         <div class="results-grid">
@@ -195,8 +195,8 @@ function statePage(state) {
   const title = `${s.name} Tax Calculator (2025) — Federal + State, Free`;
   return HEAD(title,
     `Calculate ${s.name} income tax instantly: federal brackets plus ${s.type === "none" ? "no state income tax" : s.type === "flat" ? "a flat " + (s.rate * 100).toFixed(2) + "% state rate" : "state brackets"}. Free, no signup.`,
-    `${s.name} tax calculator, ${s.name.toLowerCase()} income tax, ${s.name.toLowerCase()} state tax 2025`) +
-    HEADER(s.name) +
+    `${s.name} tax calculator, ${s.name.toLowerCase()} income tax, ${s.name.toLowerCase()} state tax 2025`, "../../") +
+    HEADER(s.name, "../../") +
     `<h1>${s.name} Tax Calculator</h1>
     <p>${s.name} ${s.type === "none" ? "has no state income tax — you only pay federal tax." : s.type === "flat" ? "applies a flat " + (s.rate * 100).toFixed(2) + "% income tax on taxable income after a standard deduction of about $" + Math.round(s.deduction || 0).toLocaleString("en-US") + "." : "uses progressive brackets up to " + ((s.brackets[s.brackets.length - 1][1]) * 100).toFixed(1) + "%."} On a $${sampleSalary.toLocaleString("en-US")} salary (single, 2025), federal tax is about ${fmt(fedRes.tax, "$")} and state tax about ${fmt(stTax, "$")} — combined take-home roughly ${fmt(sampleSalary - total, "$")}.</p>
     <h2>Federal + ${s.name} brackets (single)</h2>
@@ -211,9 +211,9 @@ function statePage(state) {
     <h2>Combined federal + ${s.name} calculation</h2>
     <p>This calculator adds federal tax and ${s.name} state tax on top of each other — the number most people actually want when comparing offers across states.</p>
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. Simplified 2025 brackets; local taxes and credits excluded.</p>
-    <p><a href="../index.html">← All countries</a> · <a href="../states.html">All 50 states</a> · <a href="../salary-index.html">By salary</a></p>` +
+    <p><a href="../../index.html">← All countries</a> · <a href="../../states.html">All 50 states</a> · <a href="../../salary-index.html">By salary</a></p>` +
     FOOTER +
-    `<script src="../tax-data.js"></script>
+    `<script src="../../tax-data.js"></script>
     <script>
       const STATE = ${JSON.stringify({ type: s.type, rate: s.rate || null, deduction: s.deduction || 0, brackets: stBrackets })};
       function calc() {
@@ -253,7 +253,7 @@ function salaryPage(country, salary) {
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Calculate tax on ${fmt(salary, d.symbol)} in ${displayName(country)}","step":[{"@type":"HowToStep","name":"Enter your gross salary in the calculator above","item":"${DOMAIN}/salary/${slug}-${salary}.html"}]}</script>
     ${TOOL(salary, "oninput=\"calc()\"")}
     <h2>What makes up the tax on ${fmt(salary, d.symbol)}</h2>
-    <p>Your ${fmt(salary, d.symbol)} salary gets reduced by the standard allowance (${fmt(getDeduction(country, "single"), d.symbol)}), then split across brackets. The slice inside each bracket is taxed at that bracket's rate — see the <a href="country/${country}.html">${d.name.split(" (")[0]} bracket table</a>.</p>
+    <p>Your ${fmt(salary, d.symbol)} salary gets reduced by the standard allowance (${fmt(getDeduction(country, "single"), d.symbol)}), then split across brackets. The slice inside each bracket is taxed at that bracket's rate — see the <a href="../country/${country}.html">${d.name.split(" (")[0]} bracket table</a>.</p>
     <h2>Other salary levels</h2>
     <p><a href="../salary-index.html">All salary calculators for ${d.name.split(" (")[0]}</a> — plus <a href="../compare-index.html">country comparisons</a> if you're weighing a move.</p>
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified brackets.</p>` +
@@ -308,7 +308,7 @@ function comparePage(a, b, label) {
       function calcSide(country, prefix) {
         const data = TAX_DATA[country];
         const inputs = document.querySelectorAll('input[type=number]');
-        const salary = Math.max(0, Number(inputs[\${prefix === "a" ? 0 : 1}].value) || 0);
+        const salary = Math.max(0, Number(inputs[prefix === "a" ? 0 : 1].value) || 0);
         const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single;
         const brackets = data.brackets.single ? data.brackets.single : data.brackets;
         const taxable = Math.max(0, salary - deduction);
@@ -332,8 +332,8 @@ function statesHub() {
   }).join("");
   return HEAD("US State Tax Calculators — All 50 States (2025)",
     "Every US state income tax calculator in one place: federal plus state combined, with flat-rate and no-tax states clearly marked. Free.",
-    "us state tax calculator, state income tax calculator, all 50 states tax") +
-    HEADER("All 50 states") +
+    "us state tax calculator, state income tax calculator, all 50 states tax", "") +
+    HEADER("All 50 states", "") +
     `<h1>US State Tax Calculators — All 50 States</h1>
     <p>State income tax ranges from 0% in Texas, Florida and eight other states to a top marginal 13.3% in California. Each page below combines federal brackets with that state's own rates for a single number — useful when comparing job offers across states. Example tax shown for a $60,000 single salary.</p>
     <table class="breakdown" style="margin-top:16px">
@@ -341,7 +341,7 @@ function statesHub() {
       ${rows}
     </table>
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. Simplified 2025 brackets.</p>
-    <p><a href="../index.html">← All countries</a> · <a href="../salary-index.html">By salary</a></p>` + FOOTER;
+    <p><a href="index.html">← All countries</a> · <a href="salary-index.html">By salary</a></p>` + FOOTER;
 }
 
 function salaryHub() {
@@ -354,13 +354,13 @@ function salaryHub() {
   }).join("");
   return HEAD("Tax Calculator by Salary — Every Common Salary Level",
     "Find your exact salary: pre-calculated take-home pay and tax for every common salary level in 9 countries. Free, instant.",
-    "tax calculator by salary, how much tax on 60000, take home pay calculator") +
-    HEADER("By salary") +
+    "tax calculator by salary, how much tax on 60000, take home pay calculator", "") +
+    HEADER("By salary", "") +
     `<h1>Tax Calculator by Salary</h1>
     <p>Pick your country and salary level — each page answers "how much tax do I pay on X?" directly, with a working calculator to adjust your situation. These are the exact questions people type into Google when payday approaches.</p>
     ${groups}
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified brackets.</p>
-    <p><a href="../index.html">← All countries</a> · <a href="../tools.html">Tax tools</a> · <a href="../states.html">US states</a> · <a href="../compare-index.html">Compare</a></p>` + FOOTER;
+    <p><a href="index.html">← All countries</a> · <a href="tools.html">Tax tools</a> · <a href="states.html">US states</a> · <a href="compare-index.html">Compare</a></p>` + FOOTER;
 }
 
 function compareHub() {
@@ -370,15 +370,15 @@ function compareHub() {
   }).join("");
   return HEAD("Country Tax Comparisons — Side-by-Side Calculators",
     "Compare income tax between countries: US vs UK, US vs Canada, UK vs Germany and more. Which country takes more of your salary?",
-    "country tax comparison, us vs uk tax, which country has lower taxes") +
-    HEADER("Compare countries") +
+    "country tax comparison, us vs uk tax, which country has lower taxes", "") +
+    HEADER("Compare countries", "") +
     `<h1>Country Tax Comparisons</h1>
     <p>Side-by-side calculators for people weighing a move abroad or comparing remote offers. Each page runs both countries on the same salary so the difference is obvious.</p>
     <table class="breakdown" style="margin-top:16px">
       <tr><th>Comparison</th><th></th></tr>${rows}
     </table>
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice.</p>
-    <p><a href="../index.html">← All countries</a> · <a href="../salary-index.html">By salary</a></p>` + FOOTER;
+    <p><a href="index.html">← All countries</a> · <a href="salary-index.html">By salary</a></p>` + FOOTER;
 }
 
 // ---------- 6. Phase 2 tool pages ----------
@@ -419,9 +419,11 @@ function genericToolPage(kind, country) {
         const data = TAX_DATA["${country}"];
         const gain = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
         const cg = CAPITAL_GAINS_DATA["${country}"];
+        const cgRates = cg.ltcg || cg.rates;
         let tax = 0;
-        if (cg.ltcg) { let lower = 0; for (const [cap, rate] of cg.ltcg) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } }
+        if (cgRates) { let lower = 0; for (const [cap, rate] of cgRates) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } }
         else if (cg.inclusion) tax = gain * cg.inclusion * 0.30;
+        else if (cg.discount) tax = gain * (1 - cg.discount) * 0.30;
         else tax = gain * cg.rate;
         document.getElementById("tax-out").textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
         document.getElementById("home-out").textContent = data.symbol + Math.round(gain - tax).toLocaleString("en-US");
@@ -432,9 +434,12 @@ function genericToolPage(kind, country) {
         const gain = Math.max(0, Number(document.querySelector('input[type=number]').value) || 0);
         const heldLong = document.querySelector('select').value === "long";
         const cr = CRYPTO_DATA["${country}"];
+        const crRates = cr.ltcg || cr.rates;
         let tax = 0;
-        if (cr.ltcg) { if (heldLong) { let lower = 0; for (const [cap, rate] of cr.ltcg) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } } else { const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single; const brackets = data.brackets.single ? data.brackets.single : data.brackets; const t = Math.max(0, gain - deduction); let l = 0; for (const [cap, rate] of brackets) { if (t > l) tax += (Math.min(t, cap) - l) * rate; l = cap; if (t <= cap) break; } } }
+        if (crRates) { if (heldLong) { let lower = 0; for (const [cap, rate] of crRates) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } } else { const deduction = typeof data.standardDeduction === "number" ? data.standardDeduction : data.standardDeduction.single; const brackets = data.brackets.single ? data.brackets.single : data.brackets; const t = Math.max(0, gain - deduction); let l = 0; for (const [cap, rate] of brackets) { if (t > l) tax += (Math.min(t, cap) - l) * rate; l = cap; if (t <= cap) break; } } }
         else if (cr.inclusion) tax = gain * cr.inclusion * 0.30;
+        else if (cr.discount) tax = gain * (1 - cr.discount) * 0.30;
+        else if (cr.specRate) tax = gain * cr.specRate;
         else tax = gain * cr.rate;
         document.getElementById("tax-out").textContent = data.symbol + Math.round(tax).toLocaleString("en-US");
         document.getElementById("home-out").textContent = data.symbol + Math.round(gain - tax).toLocaleString("en-US");
@@ -477,7 +482,7 @@ function genericToolPage(kind, country) {
     ${kind === "crypto" ? `<div class="tool-controls" style="margin-top:12px"><label>Holding period<select><option value="long">Long-term (held >1 year)</option><option value="short">Short-term (held ≤1 year)</option></select></label></div>` : ""}
     ${TOOL(kind === "se" || kind === "refund" ? 60000 : 20000, "oninput=\"calc()\"").replace('<label>Annual salary', `<label>${kind === "se" ? "Annual net profit" : kind === "cg" || kind === "crypto" ? "Capital gain / crypto gain" : "Annual salary"}`)}
     <h2>Related calculators</h2>
-    <p><a href="../tools/self-employed-${slugOf(country)}.html">Self-employed tax</a> · <a href="../tools/capital-gains-${slugOf(country)}.html">Capital gains</a> · <a href="../tools/crypto-${slugOf(country)}.html">Crypto tax</a> · <a href="../tools/refund-${slugOf(country)}.html">Refund</a> · <a href="../country/${country}.html">${name} income tax</a></p>
+    <p><a href="../tools/se-${slugOf(country)}.html">Self-employed tax</a> · <a href="../tools/cg-${slugOf(country)}.html">Capital gains</a> · <a href="../tools/crypto-${slugOf(country)}.html">Crypto tax</a> · <a href="../tools/refund-${slugOf(country)}.html">Refund</a> · <a href="../country/${country}.html">${name} income tax</a></p>
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified rates.</p>
     <p><a href="../tools.html">← All tax tools</a> · <a href="../index.html">Home</a></p>` +
     FOOTER +
@@ -500,8 +505,10 @@ function calcSeTotal(country, profit) {
 }
 function calcCgTotal(country, gain) {
   const cg = CAPITAL_GAINS_DATA[country];
-  if (cg.ltcg) { let tax = 0, lower = 0; for (const [cap, rate] of cg.ltcg) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } return tax; }
+  const rates = cg.ltcg || cg.rates;
+  if (rates) { let tax = 0, lower = 0; for (const [cap, rate] of rates) { if (gain > lower) tax += (Math.min(gain, cap) - lower) * rate; lower = cap; if (gain <= cap) break; } return tax; }
   if (cg.inclusion) return gain * cg.inclusion * 0.30;
+  if (cg.discount) return gain * (1 - cg.discount) * 0.30;
   return gain * cg.rate;
 }
 function calcRefund(country, salary) {
@@ -517,8 +524,9 @@ function calcRefund(country, salary) {
 }
 function CG_RATE_TEXT(country) {
   const cg = CAPITAL_GAINS_DATA[country];
-  if (cg.ltcg) return "long-term rates of 0% / 15% / 20%";
+  if (cg.ltcg || cg.rates) return "long-term rates of 0% / 15% / 20%";
   if (cg.inclusion) return "a 50% inclusion on gains";
+  if (cg.discount) return `a ${Math.round(cg.discount * 100)}% CGT discount`;
   return `a flat ${Math.round(cg.rate * 100)}% rate`;
 }
 
@@ -526,15 +534,15 @@ function toolsHub() {
   const rows = Object.entries(TAX_DATA).map(([country, d]) => {
     const slug = slugOf(country);
     return `<tr><td><a href="country/${country}.html">${displayName(country)}</a></td>
-      <td><a href="tools/self-employed-${slug}.html">Self-employed</a></td>
-      <td><a href="tools/capital-gains-${slug}.html">Capital gains</a></td>
+      <td><a href="tools/se-${slug}.html">Self-employed</a></td>
+      <td><a href="tools/cg-${slug}.html">Capital gains</a></td>
       <td><a href="tools/crypto-${slug}.html">Crypto</a></td>
       <td><a href="tools/refund-${slug}.html">Refund</a></td></tr>`;
   }).join("");
   return HEAD("Tax Tools — Self-Employed, Capital Gains, Crypto & Refund Calculators",
     "Every tax tool in one place: self-employment, capital gains, crypto and refund calculators for 9 countries. Free, 2025 rates.",
-    "self employed tax calculator, capital gains tax calculator, crypto tax calculator, tax refund calculator") +
-    HEADER("All tax tools") +
+    "self employed tax calculator, capital gains tax calculator, crypto tax calculator, tax refund calculator", "") +
+    HEADER("All tax tools", "") +
     `<h1>Tax Tools</h1>
     <p>Four specialized calculators for each country — self-employment contributions, capital gains, crypto disposals and refund estimates. Each page answers its question directly and links back to the main income tax calculator.</p>
     <table class="breakdown" style="margin-top:16px">
@@ -542,7 +550,7 @@ function toolsHub() {
       ${rows}
     </table>
     <p style="color:var(--muted);font-size:.9rem">Estimate only — not tax advice. 2025 simplified rates.</p>
-    <p><a href="../index.html">← Home</a> · <a href="../salary-index.html">By salary</a> · <a href="../compare-index.html">Compare</a></p>` + FOOTER;
+    <p><a href="index.html">← Home</a> · <a href="salary-index.html">By salary</a> · <a href="compare-index.html">Compare</a></p>` + FOOTER;
 }
 
 // ---------- run ----------
